@@ -327,7 +327,6 @@ function render() {
   $("feedback").textContent =
     "Take your time. Accuracy comes first.";
 
-  $("answer").focus({ preventScroll: true });
 }
 
 // SPELLING INPUT
@@ -639,6 +638,7 @@ $("add-word-form").addEventListener(
         "Word successfully added to shared library.";
 
       input.value = "";
+      input.focus();
 
     } catch (err) {
       feedback.className = "feedback small error";
