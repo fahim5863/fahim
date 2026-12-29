@@ -1,4 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -12,13 +13,14 @@ import {
   collection,
   doc,
   getDoc,
-  getDocs,
   setDoc,
   deleteDoc,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
+// FIREBASE
 const firebaseConfig = {
   apiKey: "AIzaSyC1zJJvAQqOr3gXiDmYVVylMOnrZN11vb0",
   authDomain: "fh-spelling-practice.firebaseapp.com",
@@ -39,8 +41,11 @@ let progress = null;
 let unsubscribeWords = null;
 let toastTimer;
 
+// HELPERS
 function toast(message) {
   const el = $("toast");
+  if (!el) return;
+
   el.textContent = message;
   el.classList.add("show");
 
@@ -59,6 +64,12 @@ function norm(s) {
   return cleanWord(s).toLocaleLowerCase();
 }
 
+function showError(err) {
+  console.error(err);
+  toast(err?.message || "Something went wrong.");
+}
+
+// LOGIN
 function showLogin(error = "") {
   $("login-view").classList.remove("hidden");
   $("app-view").classList.add("hidden");
@@ -73,6 +84,7 @@ function showApp() {
   $("user-email").textContent = currentUser.email || "";
 }
 
+// PROGRESS
 function defaultProgress() {
   return {
     cycleIds: words.map(w => w.id),
@@ -87,7 +99,9 @@ async function loadProgress() {
   const ref = doc(db, "progress", currentUser.uid);
   const snap = await getDoc(ref);
 
-  progress = snap.exists() ? snap.data() : defaultProgress();
+  progress = snap.exists()
+    ? snap.data()
+    : defaultProgress();
 
   const valid = new Set(words.map(w => w.id));
 
@@ -97,20 +111,24 @@ async function loadProgress() {
       : []
   ).filter(id => valid.has(id));
 
-  const already = new Set(progress.cycleIds);
+  const known = new Set(progress.cycleIds);
 
   for (const w of words) {
-    if (!already.has(w.id)) {
+    if (!known.has(w.id)) {
       progress.cycleIds.push(w.id);
     }
   }
 
   progress.position = Math.max(
     0,
-    Math.min(Number(progress.position) || 0, progress.cycleIds.length)
+    Math.min(
+      Number(progress.position) || 0,
+      progress.cycleIds.length
+    )
   );
 
-  progress.correctInWord = Number(progress.correctInWord) || 0;
+  progress.correctInWord =
+    Number(progress.correctInWord) || 0;
 
   progress.repeatTarget = [1, 2, 3].includes(
     Number(progress.repeatTarget)
@@ -121,7 +139,8 @@ async function loadProgress() {
     Number(progress.cycleNumber) || 1
   );
 
-  $("repeat-select").value = String(progress.repeatTarget);
+  $("repeat-select").value =
+    String(progress.repeatTarget);
 
   await saveProgress();
 }
@@ -129,18 +148,23 @@ async function loadProgress() {
 async function saveProgress() {
   if (!currentUser || !progress) return;
 
-  await setDoc(doc(db, "progress", currentUser.uid), {
-    cycleIds: progress.cycleIds,
-    position: progress.position,
-    correctInWord: progress.correctInWord,
-    repeatTarget: progress.repeatTarget,
-    cycleNumber: progress.cycleNumber,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
+  await setDoc(
+    doc(db, "progress", currentUser.uid),
+    {
+      cycleIds: progress.cycleIds,
+      position: progress.position,
+      correctInWord: progress.correctInWord,
+      repeatTarget: progress.repeatTarget,
+      cycleNumber: progress.cycleNumber,
+      updatedAt: serverTimestamp()
+    },
+    { merge: true }
+  );
 }
 
 function currentWord() {
-  if (!progress || progress.position >= progress.cycleIds.length) {
+  if (!progress ||
+      progress.position >= progress.cycleIds.length) {
     return null;
   }
 
@@ -148,12 +172,19 @@ function currentWord() {
     w => w.id === progress.cycleIds[progress.position]
   ) || null;
 }
+
+// RENDER
 function render() {
   $("word-count").textContent = words.length;
   $("stat-total").textContent = words.length;
-  $("library-total").textContent = `${words.length} words`;
-  $("stat-repeat").textContent = `${progress?.repeatTarget || 1}×`;
-  $("cycle-label").textContent = `CYCLE ${progress?.cycleNumber || 1}`;
+  $("library-total").textContent =
+    `${words.length} words`;
+
+  $("stat-repeat").textContent =
+    `${progress?.repeatTarget || 1}×`;
+
+  $("cycle-label").textContent =
+    `CYCLE ${progress?.cycleNumber || 1}`;
 
   $("word-chips").innerHTML = "";
 
@@ -178,7 +209,10 @@ function render() {
       const del = document.createElement("button");
       del.className = "delete-word";
       del.textContent = "Delete";
-      del.addEventListener("click", () => removeWord(w));
+
+      del.addEventListener("click", () => {
+        removeWord(w);
+      });
 
       row.append(name, del);
       $("admin-word-list").appendChild(row);
@@ -196,8 +230,13 @@ function render() {
 
   const w = currentWord();
 
-  $("empty-state").classList.toggle("hidden", words.length !== 0);
+  $("empty-state").classList.toggle(
+    "hidden",
+    words.length !== 0
+  );
+
   $("practice-content").classList.toggle("hidden", !w);
+
   $("cycle-complete").classList.toggle(
     "hidden",
     !progress || !!w || words.length === 0
@@ -224,26 +263,61 @@ function render() {
   $("progress-bar").style.width =
     `${(progress.position / total) * 100}%`;
 
-  $("watermark").textContent = w.word;
   $("answer").value = "";
+  $("typed-prefix").textContent = "";
+  $("watermark").textContent = w.word;
 
   $("feedback").className = "feedback";
-  $("feedback").textContent = "Take your time. Accuracy comes first.";
+  $("feedback").textContent =
+    "Take your time. Accuracy comes first.";
 
   $("answer").focus({ preventScroll: true });
 }
 
-async function advanceIfDone() {
-  if (progress.position >= progress.cycleIds.length) {
-    progress.cycleNumber += 1;
-    progress.position = 0;
-    progress.correctInWord = 0;
+// SPELLING INPUT
+function updateSpellingInput() {
+  const w = currentWord();
+  if (!w) return;
+
+  const input = $("answer");
+  const expected = w.word;
+  const attempted = input.value;
+
+  let accepted = "";
+
+  for (
+    let i = 0;
+    i < attempted.length && i < expected.length;
+    i++
+  ) {
+    if (
+      attempted[i].toLocaleLowerCase() !==
+      expected[i].toLocaleLowerCase()
+    ) {
+      break;
+    }
+
+    accepted += attempted[i];
   }
 
-  await saveProgress();
-  render();
+  // Reject incorrect characters
+  if (accepted !== attempted) {
+    input.value = accepted;
+
+    $("feedback").className = "feedback error";
+    $("feedback").textContent =
+      "Incorrect letter. Try again.";
+  }
+
+  // Correct letters become bold
+  $("typed-prefix").textContent = accepted;
+
+  // Remaining letters stay watermark
+  $("watermark").textContent =
+    expected.slice(accepted.length);
 }
 
+// CHECK ANSWER
 async function checkAnswer() {
   const w = currentWord();
   if (!w) return;
@@ -252,23 +326,22 @@ async function checkAnswer() {
 
   if (!typed) {
     $("feedback").className = "feedback error";
-    $("feedback").textContent = "Type the spelling first.";
+    $("feedback").textContent =
+      "Type the spelling first.";
     return;
   }
 
   if (norm(typed) !== norm(w.word)) {
     $("feedback").className = "feedback error";
     $("feedback").textContent =
-      "Not quite. Check the spelling and try again.";
-
-    $("answer").select();
+      "Incorrect spelling. Try again.";
     return;
   }
 
-  progress.correctInWord += 1;
+  progress.correctInWord++;
 
   if (progress.correctInWord >= progress.repeatTarget) {
-    progress.position += 1;
+    progress.position++;
     progress.correctInWord = 0;
 
     $("feedback").className = "feedback success";
@@ -285,7 +358,9 @@ async function checkAnswer() {
     $("feedback").className = "feedback success";
 
     $("feedback").textContent =
-      `Correct! ${progress.repeatTarget - progress.correctInWord} more correct tries for this word.`;
+      `Correct! ${
+        progress.repeatTarget - progress.correctInWord
+      } more correct tries.`;
 
     await saveProgress();
 
@@ -293,30 +368,62 @@ async function checkAnswer() {
       `CORRECT ${progress.correctInWord} / ${progress.repeatTarget}`;
 
     $("answer").value = "";
+    $("typed-prefix").textContent = "";
+    $("watermark").textContent = w.word;
+
     $("answer").focus();
   }
 }
 
-function showError(err) {
-  console.error(err);
-  toast(err?.message || "Something went wrong. Please try again.");
+async function advanceIfDone() {
+  if (progress.position >= progress.cycleIds.length) {
+    progress.cycleNumber++;
+    progress.position = 0;
+    progress.correctInWord = 0;
+  }
+
+  await saveProgress();
+  render();
 }
 
+// DELETE WORD
 async function removeWord(w) {
-  if (!isAdmin ||
-      !confirm(`Remove "${w.word}" from the shared library?`)) {
+  if (
+    !isAdmin ||
+    !confirm(`Remove "${w.word}" from the shared library?`)
+  ) {
     return;
   }
 
   try {
     await deleteDoc(doc(db, "words", w.id));
     toast("Word removed.");
-  } catch (e) {
-    showError(e);
+  } catch (err) {
+    showError(err);
   }
 }
+
+// DICTIONARY VALIDATION
+async function isDictionaryWord(word) {
+  const response = await fetch(
+    `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`
+  );
+
+  if (!response.ok) return false;
+
+  const data = await response.json();
+
+  return Array.isArray(data) &&
+    data.some(entry =>
+      Array.isArray(entry.meanings) &&
+      entry.meanings.length > 0
+    );
+}
+
+// LOGIN FORM
 $("login-form").addEventListener("submit", async e => {
   e.preventDefault();
+
   $("login-error").textContent = "Logging in...";
 
   try {
@@ -326,19 +433,20 @@ $("login-form").addEventListener("submit", async e => {
       $("password").value
     );
   } catch (err) {
-    console.error("LOGIN ERROR:", err);
+    console.error(err);
 
     $("login-error").textContent =
       `${err.code}: ${err.message}`;
   }
 });
 
+// FORGOT PASSWORD
 $("forgot-btn").addEventListener("click", async () => {
   const email = $("email").value.trim();
 
   if (!email) {
     $("login-error").textContent =
-      "Enter your email first, then choose Forgot password.";
+      "Enter your email first.";
     return;
   }
 
@@ -346,17 +454,24 @@ $("forgot-btn").addEventListener("click", async () => {
     await sendPasswordResetEmail(auth, email);
 
     $("login-error").textContent =
-      "Password reset email sent. Check your inbox.";
+      "Password reset email sent.";
 
-  } catch (e) {
+  } catch (err) {
     $("login-error").textContent =
-      `${e.code}: ${e.message}`;
+      `${err.code}: ${err.message}`;
   }
 });
 
+// LOGOUT
 $("logout-btn").addEventListener("click", () => {
   signOut(auth).catch(showError);
 });
+
+// SPELLING EVENTS
+$("answer").addEventListener(
+  "input",
+  updateSpellingInput
+);
 
 $("check-btn").addEventListener("click", () => {
   checkAnswer().catch(showError);
@@ -368,27 +483,37 @@ $("answer").addEventListener("keydown", e => {
   }
 });
 
+// SKIP
 $("skip-btn").addEventListener("click", () => {
   const w = currentWord();
   if (!w) return;
 
   $("feedback").className = "feedback";
   $("feedback").textContent =
-    "This word stays in your cycle. Try it whenever you're ready.";
+    "This word stays in your cycle.";
 
   $("answer").value = "";
+  $("typed-prefix").textContent = "";
+  $("watermark").textContent = w.word;
+
   $("answer").focus();
 });
 
-$("repeat-select").addEventListener("change", async e => {
-  progress.repeatTarget = Number(e.target.value);
-  progress.correctInWord = 0;
+// REPETITION SETTING
+$("repeat-select").addEventListener(
+  "change",
+  async e => {
+    progress.repeatTarget = Number(e.target.value);
+    progress.correctInWord = 0;
 
-  await saveProgress();
-  render();
-  toast("Practice setting saved.");
-});
+    await saveProgress();
+    render();
 
+    toast("Practice setting saved.");
+  }
+);
+
+// RESTART
 $("restart-btn").addEventListener("click", async () => {
   progress.position = 0;
   progress.correctInWord = 0;
@@ -397,54 +522,94 @@ $("restart-btn").addEventListener("click", async () => {
   render();
 });
 
-$("add-word-form").addEventListener("submit", async e => {
-  e.preventDefault();
+// ADD WORD - ONE INPUT BOX
+$("add-word-form").addEventListener(
+  "submit",
+  async e => {
+    e.preventDefault();
 
-  const word = cleanWord($("new-word").value);
-  const confirmWord = cleanWord($("confirm-word").value);
+    const input = $("new-word");
+    const feedback = $("add-feedback");
+    const button = $("add-word-btn");
 
-  const feedback = $("add-feedback");
-  feedback.className = "feedback small";
+    const word = cleanWord(input.value);
 
-  if (!word || !confirmWord) return;
+    feedback.className = "feedback small";
 
-  if (norm(word) !== norm(confirmWord)) {
-    feedback.className = "feedback small error";
-    feedback.textContent = "The two spellings do not match.";
-    return;
+    if (!word) {
+      feedback.textContent = "Enter a word first.";
+      return;
+    }
+
+    // Only one word
+    if (!/^[a-zA-Z]+(?:['-][a-zA-Z]+)*$/.test(word)) {
+      feedback.className = "feedback small error";
+      feedback.textContent =
+        "Enter one valid English word.";
+      return;
+    }
+
+    const normalized = norm(word);
+    const id = normalized.replaceAll("/", "_");
+
+    button.disabled = true;
+    button.textContent = "Checking...";
+
+    try {
+      // Check duplicates and save atomically
+      const valid = await isDictionaryWord(word);
+
+      if (!valid) {
+        feedback.className = "feedback small error";
+        feedback.textContent =
+          "Invalid word or incorrect spelling.";
+        return;
+      }
+
+      await runTransaction(db, async transaction => {
+        const wordRef = doc(db, "words", id);
+        const existing = await transaction.get(wordRef);
+
+        if (existing.exists()) {
+          throw new Error("DUPLICATE_WORD");
+        }
+
+        transaction.set(wordRef, {
+          word,
+          normalized,
+          addedBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+      });
+
+      feedback.className = "feedback small success";
+      feedback.textContent =
+        "Word successfully added to shared library.";
+
+      input.value = "";
+
+    } catch (err) {
+      feedback.className = "feedback small error";
+
+      if (err.message === "DUPLICATE_WORD") {
+        feedback.textContent =
+          "Duplicate word! This word already exists.";
+      } else if (err instanceof TypeError) {
+        feedback.textContent =
+          "Dictionary connection failed. Check your internet.";
+      } else {
+        feedback.textContent =
+          `${err.code || "Error"}: ${err.message}`;
+      }
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Add to shared library +";
+    }
   }
+);
 
-  if (!/^[\p{L}][\p{L}'’-]*$/u.test(word)) {
-    feedback.className = "feedback small error";
-    feedback.textContent =
-      "Enter one word using letters only.";
-    return;
-  }
-
-  const id = norm(word).replaceAll("/", "_");
-
-  try {
-    await setDoc(doc(db, "words", id), {
-      word,
-      normalized: norm(word),
-      addedBy: currentUser.uid,
-      createdAt: serverTimestamp()
-    });
-
-    feedback.className = "feedback small success";
-    feedback.textContent =
-      "Added to the shared library for everyone.";
-
-    $("new-word").value = "";
-    $("confirm-word").value = "";
-
-  } catch (err) {
-    feedback.className = "feedback small error";
-    feedback.textContent =
-      `${err.code}: ${err.message}`;
-  }
-});
-
+// FIREBASE AUTH STATE
 onAuthStateChanged(auth, async user => {
   if (unsubscribeWords) {
     unsubscribeWords();
@@ -472,6 +637,7 @@ onAuthStateChanged(auth, async user => {
 
     unsubscribeWords = onSnapshot(
       collection(db, "words"),
+
       async snap => {
         words = snap.docs.map(d => ({
           id: d.id,
@@ -480,16 +646,20 @@ onAuthStateChanged(auth, async user => {
           const ta = a.createdAt?.toMillis?.() || 0;
           const tb = b.createdAt?.toMillis?.() || 0;
 
-          return ta - tb || a.word.localeCompare(b.word);
+          return ta - tb ||
+            a.word.localeCompare(b.word);
         });
 
         if (!progress) {
           await loadProgress();
+
         } else {
           const valid = new Set(words.map(w => w.id));
 
           progress.cycleIds =
-            progress.cycleIds.filter(id => valid.has(id));
+            progress.cycleIds.filter(
+              id => valid.has(id)
+            );
 
           const known = new Set(progress.cycleIds);
 
@@ -499,8 +669,12 @@ onAuthStateChanged(auth, async user => {
             }
           }
 
-          if (progress.position > progress.cycleIds.length) {
-            progress.position = progress.cycleIds.length;
+          if (
+            progress.position >
+            progress.cycleIds.length
+          ) {
+            progress.position =
+              progress.cycleIds.length;
           }
 
           await saveProgress();
@@ -508,6 +682,7 @@ onAuthStateChanged(auth, async user => {
 
         render();
       },
+
       showError
     );
 
