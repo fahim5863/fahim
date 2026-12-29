@@ -525,20 +525,19 @@ $("login-form").addEventListener("submit", async e => {
       $("password").value
     );
 
+    $("login-error").textContent = "";
+
   } catch (err) {
-    console.error(err);
+    console.error("Login error:", err);
 
     if (
       err.code === "auth/invalid-credential" ||
       err.code === "auth/wrong-password" ||
-      err.code === "auth/user-not-found"
+      err.code === "auth/user-not-found" ||
+      err.code === "auth/too-many-requests"
     ) {
       $("login-error").textContent =
         "Incorrect email or password. If you don't have an account, please contact the developer.";
-
-    } else if (err.code === "auth/too-many-requests") {
-      $("login-error").textContent =
-        "Too many failed attempts. Please try again later.";
 
     } else {
       $("login-error").textContent =
