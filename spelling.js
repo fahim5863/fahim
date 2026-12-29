@@ -456,22 +456,61 @@ async function removeWord(w) {
   }
 }
 
+
 // DICTIONARY VALIDATION
 async function isDictionaryWord(word) {
-  const response = await fetch(
-    `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`
-  );
+  const normalized = word.toLocaleLowerCase();
 
-  if (!response.ok) return false;
+  // Valid words that may be missing from the dictionary API
+  const extraValidWords = new Set([
+    "greek",
+    "bengali",
+    "bangla",
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december"
+  ]);
 
-  const data = await response.json();
+  if (extraValidWords.has(normalized)) {
+    return true;
+  }
 
-  return Array.isArray(data) &&
-    data.some(entry =>
-      Array.isArray(entry.meanings) &&
-      entry.meanings.length > 0
+  try {
+    const response = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(normalized)}`
     );
+
+    if (!response.ok) return false;
+
+    const data = await response.json();
+
+    return Array.isArray(data) &&
+      data.some(entry =>
+        Array.isArray(entry.meanings) &&
+        entry.meanings.length > 0
+      );
+
+  } catch (error) {
+    throw new TypeError("Dictionary connection failed.");
+  }
 }
+
 
 // LOGIN FORM
 $("login-form").addEventListener("submit", async e => {
