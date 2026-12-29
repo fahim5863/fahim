@@ -49,7 +49,7 @@
             <div class="progress-meta"><span id="progress-text">WORD 1 OF 1</span><span id="repeat-text">ATTEMPT 1 / 1</span></div>
             <div class="progress-track"><div id="progress-bar"></div></div>
             <p class="instruction">Type the word shown faintly in the field, using your memory first.</p>
-            <div class="answer-wrap"><span id="watermark" class="watermark" aria-hidden="true">word</span><input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the spelling here…"></div>
+            <div class="answer-wrap"><div id="word-guide" class="word-guide" aria-hidden="true"><strong id="typed-prefix" class="typed-prefix"></strong><span id="watermark" class="watermark">word</span></div><input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the spelling here…" aria-label="Type the spelling"></div>
             <p id="feedback" class="feedback" aria-live="polite">Take your time. Accuracy comes first.</p>
             <div class="practice-actions"><button id="check-btn" class="btn btn-primary">Check spelling <span>→</span></button><button id="skip-btn" class="btn btn-quiet">Skip for now</button></div>
           </div>
@@ -62,11 +62,10 @@
           <p class="hint">A word moves to the next one only after you spell it correctly the selected number of times.</p>
           <div class="divider"></div>
           <div class="library-heading"><div><div class="panel-kicker">SHARED LIBRARY</div><h3>Add a word</h3></div><span class="lock">↗</span></div>
-          <p class="hint">Words added here become available to every signed-in user. Enter the spelling twice to reduce typos.</p>
+          <p class="hint">Words added here become available to every signed-in user. Enter one valid word.</p>
           <form id="add-word-form">
-            <label for="new-word">Word</label><input id="new-word" type="text" maxlength="60" placeholder="e.g. accommodate" required>
-            <label for="confirm-word">Confirm spelling</label><input id="confirm-word" type="text" maxlength="60" placeholder="Type it again" required>
-            <button class="btn btn-secondary full" type="submit">Add to shared library +</button>
+            <label for="new-word">New word</label><input id="new-word" type="text" maxlength="60" placeholder="e.g. accommodate" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button id="add-word-btn" class="btn btn-secondary full" type="submit">Add to shared library +</button>
           </form>
           <p id="add-feedback" class="feedback small" aria-live="polite"></p>
           <div id="admin-tools" class="hidden">
