@@ -524,13 +524,29 @@ $("login-form").addEventListener("submit", async e => {
       $("email").value.trim(),
       $("password").value
     );
+
   } catch (err) {
     console.error(err);
 
-    $("login-error").textContent =
-      `${err.code}: ${err.message}`;
+    if (
+      err.code === "auth/invalid-credential" ||
+      err.code === "auth/wrong-password" ||
+      err.code === "auth/user-not-found"
+    ) {
+      $("login-error").textContent =
+        "Incorrect email or password. If you don't have an account, please contact the developer.";
+
+    } else if (err.code === "auth/too-many-requests") {
+      $("login-error").textContent =
+        "Too many failed attempts. Please try again later.";
+
+    } else {
+      $("login-error").textContent =
+        "Login failed. Please try again later.";
+    }
   }
 });
+
 
 // FORGOT PASSWORD
 $("forgot-btn").addEventListener("click", async () => {
@@ -538,7 +554,7 @@ $("forgot-btn").addEventListener("click", async () => {
 
   if (!email) {
     $("login-error").textContent =
-      "Enter your email first.";
+      "Please enter your email address first.";
     return;
   }
 
@@ -546,11 +562,19 @@ $("forgot-btn").addEventListener("click", async () => {
     await sendPasswordResetEmail(auth, email);
 
     $("login-error").textContent =
-      "Password reset email sent.";
+      "Password reset email sent. Please check your inbox.";
 
   } catch (err) {
-    $("login-error").textContent =
-      `${err.code}: ${err.message}`;
+    console.error(err);
+
+    if (err.code === "auth/invalid-email") {
+      $("login-error").textContent =
+        "Please enter a valid email address.";
+
+    } else {
+      $("login-error").textContent =
+        "Unable to send password reset email. Please try again.";
+    }
   }
 });
 
