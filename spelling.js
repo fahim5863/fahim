@@ -2,12 +2,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebas
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// const firebaseConfig = {
+
+const firebaseConfig = {
   apiKey: "AIzaSyC1zJJvAQqOr3gXiDmYVVylMOnrZN11vb0",
   authDomain: "fh-spelling-practice.firebaseapp.com",
   projectId: "fh-spelling-practice",
   appId: "1:648208928616:web:6b2dcccc47a1aa66e990dd"
-};};
+};
+
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
