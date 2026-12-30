@@ -484,6 +484,7 @@ async function isDictionaryWord(word) {
     "september",
     "october",
     "november",
+    "olympic",
     "december"
   ]);
 
