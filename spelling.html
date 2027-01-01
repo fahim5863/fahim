@@ -1,86 +1,545 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1020">
+
   <title>WordLoop — Spelling Practice</title>
+
   <link rel="stylesheet" href="spelling.css">
 </head>
+
 <body>
-  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
   <main class="shell">
+
+    <!-- HEADER -->
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-icon">W</span><span>WordLoop<small>REMEMBER. PRACTISE. MASTER.</small></span></a>
-      <div id="user-area" class="user-area hidden"><span id="user-email"></span><button id="logout-btn" class="btn btn-quiet">Log out</button></div>
+
+      <a class="brand" href="#">
+        <span class="brand-icon">W</span>
+
+        <span>
+          WordLoop
+          <small>REMEMBER. PRACTISE. MASTER.</small>
+        </span>
+      </a>
+
+      <div id="user-area" class="user-area hidden">
+        <span id="user-email"></span>
+        <button id="logout-btn" class="btn btn-quiet">
+          Log out
+        </button>
+      </div>
+
     </header>
 
+
+    <!-- LOGIN SECTION -->
     <section id="login-view" class="auth-layout">
+
       <div class="intro">
-        <div class="eyebrow"><span class="dot"></span> YOUR PERSONAL WORD SPACE</div>
-        <h1>Make every<br><span>word</span> stay.</h1>
-        <p>Practise words you have already memorised. Your progress is saved, so you can continue right where you stopped.</p>
-        <div class="feature-row"><span>✓ Shared word library</span><span>✓ Saved progress</span><span>✓ Dark by design</span></div>
+
+        <div class="eyebrow">
+          <span class="dot"></span>
+          YOUR PERSONAL WORD SPACE
+        </div>
+
+        <h1>
+          Make every<br>
+          <span>word</span> stay.
+        </h1>
+
+        <p>
+          Practise words you have already memorised.
+          Your progress is saved, so you can continue
+          right where you stopped.
+        </p>
+
+        <div class="feature-row">
+          <span>✓ Shared word library</span>
+          <span>✓ Saved progress</span>
+          <span>✓ Dark by design</span>
+        </div>
+
       </div>
+
+
       <div class="panel auth-panel">
-        <div class="panel-kicker">WELCOME BACK</div><h2>Sign in</h2><p class="muted">Your administrator will provide your login details.</p>
+
+        <div class="panel-kicker">WELCOME BACK</div>
+
+        <h2>Sign in</h2>
+
+        <p class="muted">
+          Your administrator will provide your login details.
+        </p>
+
         <form id="login-form">
-          <label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-          <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button class="btn btn-primary full" type="submit">Sign in <span>→</span></button>
+
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            placeholder="you@example.com"
+            required
+          >
+
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          >
+
+          <button class="btn btn-primary full" type="submit">
+            Sign in <span>→</span>
+          </button>
+
         </form>
-        <button id="forgot-btn" class="text-btn">Forgot password?</button>
+
+        <button id="forgot-btn" class="text-btn">
+          Forgot password?
+        </button>
+
         <p id="login-error" class="error" aria-live="polite"></p>
+
       </div>
+
     </section>
 
+
+    <!-- MAIN APP -->
     <section id="app-view" class="hidden">
-      <div class="welcome-line"><div><div class="eyebrow"><span class="dot"></span> YOUR PRACTICE SPACE</div><h1>Good to see you.</h1><p class="muted">One word at a time. Keep your learning moving.</p></div><div class="library-count"><strong id="word-count">0</strong><span>WORDS IN LIBRARY</span></div></div>
+
+
+      <!-- WELCOME -->
+      <div class="welcome-line">
+
+        <div>
+
+          <div class="eyebrow">
+            <span class="dot"></span>
+            YOUR PRACTICE SPACE
+          </div>
+
+          <h1>Good to see you.</h1>
+
+          <p class="muted">
+            One word at a time. Keep your learning moving.
+          </p>
+
+        </div>
+
+        <div class="library-count">
+
+          <strong id="word-count">0</strong>
+
+          <span>WORDS IN LIBRARY</span>
+
+        </div>
+
+      </div>
+
+
+      <!-- DASHBOARD STATS -->
       <div class="stats-grid">
-        <div class="stat-card"><span>WORDS IN LIBRARY</span><strong id="stat-total">0</strong></div>
-        <div class="stat-card"><span>WORDS MASTERED THIS CYCLE</span><strong id="stat-done">0</strong></div>
-        <div class="stat-card"><span>REPETITIONS PER WORD</span><strong id="stat-repeat">1×</strong></div>
-        <div class="stat-card"><span>YOUR SPEED (WPM)</span><strong id="stat-wpm">0</strong></div>
+
+        <div class="stat-card">
+          <span>WORDS IN LIBRARY</span>
+          <strong id="stat-total">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>WORDS MASTERED THIS CYCLE</span>
+          <strong id="stat-done">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>REPETITIONS PER WORD</span>
+          <strong id="stat-repeat">1×</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>YOUR SPEED (WPM)</span>
+          <strong id="stat-wpm">0</strong>
+        </div>
+
       </div>
+
+
+      <!-- MAIN GRID -->
       <div class="main-grid">
+
+
+        <!-- SPELLING PRACTICE -->
         <section class="panel practice-panel">
-          <div class="section-head"><div><div class="panel-kicker">SPELLING SESSION</div><h2>Write from memory</h2></div><span id="cycle-label" class="pill">CYCLE 1</span></div>
-          <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✦</div><h3>Your word library is waiting</h3><p>Add the words you have already memorised to begin practising.</p></div>
+
+          <div class="section-head">
+
+            <div>
+
+              <div class="panel-kicker">
+                SPELLING SESSION
+              </div>
+
+              <h2>Write from memory</h2>
+
+            </div>
+
+            <span id="cycle-label" class="pill">
+              CYCLE 1
+            </span>
+
+          </div>
+
+
+          <!-- EMPTY STATE -->
+          <div id="empty-state" class="empty-state hidden">
+
+            <div class="empty-icon">✦</div>
+
+            <h3>Your word library is waiting</h3>
+
+            <p>
+              Add the words you have already memorised
+              to begin practising.
+            </p>
+
+          </div>
+
+
+          <!-- PRACTICE CONTENT -->
           <div id="practice-content">
-            <div class="progress-meta"><span id="progress-text">WORD 1 OF 1</span><span id="repeat-text">ATTEMPT 1 / 1</span></div>
-            <div class="progress-track"><div id="progress-bar"></div></div>
-            <p class="instruction">Type the word shown faintly in the field, using your memory first.</p>
-            <div class="answer-wrap"><div id="word-guide" class="word-guide" aria-hidden="true"><strong id="typed-prefix" class="typed-prefix"></strong><span id="watermark" class="watermark">word</span></div><input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="" aria-label="Type the spelling"></div>
-            <section class="meaning-card" aria-live="polite"><div class="meaning-label">বাংলা অর্থ · BANGLA MEANING</div><p id="word-meaning">শব্দের বাংলা অর্থ এখানে দেখা যাবে।</p></section>
-            <p id="feedback" class="feedback" aria-live="polite">Take your time. Accuracy comes first.</p>
-            <div class="practice-actions"><button id="check-btn" class="btn btn-primary">Check spelling <span>→</span></button><button id="skip-btn" class="btn btn-quiet">Skip for now</button></div>
+
+
+            <!-- PROGRESS -->
+            <div class="progress-meta">
+
+              <span id="progress-text">
+                WORD 1 OF 1
+              </span>
+
+              <span id="repeat-text">
+                ATTEMPT 1 / 1
+              </span>
+
+            </div>
+
+
+            <div class="progress-track">
+              <div id="progress-bar"></div>
+            </div>
+
+
+            <p class="instruction">
+              Type the word shown faintly in the field,
+              using your memory first.
+            </p>
+
+
+            <!-- SPELLING INPUT -->
+            <div class="answer-wrap">
+
+              <div
+                id="word-guide"
+                class="word-guide"
+                aria-hidden="true"
+              >
+
+                <strong
+                  id="typed-prefix"
+                  class="typed-prefix"
+                ></strong>
+
+                <span
+                  id="watermark"
+                  class="watermark"
+                >word</span>
+
+              </div>
+
+
+              <input
+                id="answer"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder=""
+                aria-label="Type the spelling"
+              >
+
+            </div>
+
+
+            <!-- BANGLA MEANINGS -->
+            <section
+              class="meaning-card"
+              aria-live="polite"
+            >
+
+              <div class="meaning-label">
+                বাংলা অর্থ · BANGLA MEANING
+              </div>
+
+              <div id="word-meaning">
+                শব্দের বাংলা অর্থ এখানে দেখা যাবে।
+              </div>
+
+            </section>
+
+
+            <!-- FEEDBACK -->
+            <p
+              id="feedback"
+              class="feedback"
+              aria-live="polite"
+            >
+              Take your time. Accuracy comes first.
+            </p>
+
+
+            <!-- ACTION BUTTONS -->
+            <div class="practice-actions">
+
+              <button
+                id="check-btn"
+                class="btn btn-primary"
+              >
+                Check spelling <span>→</span>
+              </button>
+
+              <button
+                id="skip-btn"
+                class="btn btn-quiet"
+              >
+                Skip for now
+              </button>
+
+            </div>
+
           </div>
-          <div id="cycle-complete" class="empty-state hidden"><div class="empty-icon">✦</div><h3>Cycle complete!</h3><p>You have practised every word. Your next cycle is ready.</p><button id="restart-btn" class="btn btn-primary">Start next cycle →</button></div>
+
+
+          <!-- CYCLE COMPLETE -->
+          <div id="cycle-complete" class="empty-state hidden">
+
+            <div class="empty-icon">✦</div>
+
+            <h3>Cycle complete!</h3>
+
+            <p>
+              You have practised every word.
+              Your next cycle is ready.
+            </p>
+
+            <button
+              id="restart-btn"
+              class="btn btn-primary"
+            >
+              Start next cycle →
+            </button>
+
+          </div>
+
         </section>
+
+
+        <!-- SETTINGS PANEL -->
         <aside class="panel settings-panel">
-          <div class="panel-kicker">SESSION SETTINGS</div><h2>Your practice</h2>
-          <label for="repeat-select">How many correct repetitions?</label>
-          <select id="repeat-select"><option value="1">1 time per word</option><option value="2">2 times per word</option><option value="3">3 times per word</option></select>
-          <p class="hint">A word moves to the next one only after you spell it correctly the selected number of times.</p>
-          <div class="divider"></div>
-          <div class="library-heading"><div><div class="panel-kicker">SHARED LIBRARY</div><h3>Add a word</h3></div><span class="lock">↗</span></div>
-          <p class="hint">Words added here become available to every signed-in user. Enter one valid word.</p>
-          <form id="add-word-form">
-            <label for="new-word">New word</label><input id="new-word" type="text" maxlength="60" placeholder="e.g. accommodate" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-            <button id="add-word-btn" class="btn btn-secondary full" type="submit">Add to shared library +</button>
-          </form>
-          <p id="add-feedback" class="feedback small" aria-live="polite"></p>
-          <div id="admin-tools" class="hidden">
-            <div class="divider"></div><div class="library-heading"><div><div class="panel-kicker">ADMIN CONTROLS</div><h3>Manage words</h3></div><span class="admin-tag">ADMIN</span></div>
-            <p class="hint">Only an administrator can remove a shared word.</p><div id="admin-word-list" class="admin-list"></div>
+
+          <div class="panel-kicker">
+            SESSION SETTINGS
           </div>
+
+          <h2>Your practice</h2>
+
+
+          <!-- REPETITION SETTINGS -->
+          <label for="repeat-select">
+            How many correct repetitions?
+          </label>
+
+          <select id="repeat-select">
+
+            <option value="1">1 time per word</option>
+
+            <option value="2">2 times per word</option>
+
+            <option value="3">3 times per word</option>
+
+          </select>
+
+          <p class="hint">
+            A word moves to the next one only after
+            you spell it correctly the selected number
+            of times.
+          </p>
+
+
+          <div class="divider"></div>
+
+
+          <!-- ADD WORD -->
+          <div class="library-heading">
+
+            <div>
+
+              <div class="panel-kicker">
+                SHARED LIBRARY
+              </div>
+
+              <h3>Add a word</h3>
+
+            </div>
+
+            <span class="lock">↗</span>
+
+          </div>
+
+
+          <p class="hint">
+            Words added here become available to every
+            signed-in user. Enter one valid word.
+          </p>
+
+
+          <form id="add-word-form">
+
+            <label for="new-word">
+              New word
+            </label>
+
+            <input
+              id="new-word"
+              type="text"
+              maxlength="60"
+              placeholder="e.g. accommodate"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            >
+
+            <button
+              id="add-word-btn"
+              class="btn btn-secondary full"
+              type="submit"
+            >
+              Add to shared library +
+            </button>
+
+          </form>
+
+
+          <p
+            id="add-feedback"
+            class="feedback small"
+            aria-live="polite"
+          ></p>
+
+
+          <!-- ADMIN CONTROLS -->
+          <div id="admin-tools" class="hidden">
+
+            <div class="divider"></div>
+
+            <div class="library-heading">
+
+              <div>
+
+                <div class="panel-kicker">
+                  ADMIN CONTROLS
+                </div>
+
+                <h3>Manage words</h3>
+
+              </div>
+
+              <span class="admin-tag">ADMIN</span>
+
+            </div>
+
+            <p class="hint">
+              Only an administrator can remove a shared word.
+            </p>
+
+            <div
+              id="admin-word-list"
+              class="admin-list"
+            ></div>
+
+          </div>
+
         </aside>
+
       </div>
-      <section class="panel library-panel"><div class="section-head"><div><div class="panel-kicker">WORD LIBRARY</div><h2>Available words</h2></div><span id="library-total" class="muted">0 words</span></div><div id="word-chips" class="word-chips"></div></section>
+
+
+      <!-- WORD LIBRARY -->
+      <section class="panel library-panel">
+
+        <div class="section-head">
+
+          <div>
+
+            <div class="panel-kicker">
+              WORD LIBRARY
+            </div>
+
+            <h2>Available words</h2>
+
+          </div>
+
+          <span
+            id="library-total"
+            class="muted"
+          >
+            0 words
+          </span>
+
+        </div>
+
+
+        <div
+          id="word-chips"
+          class="word-chips"
+        ></div>
+
+      </section>
+
     </section>
-    <footer>WORDLOOP <span>·</span> Built for consistent learning</footer>
+
+
+    <!-- FOOTER -->
+    <footer>
+      WORDLOOP <span>·</span> Built for consistent learning
+    </footer>
+
   </main>
-  <div id="toast" class="toast" role="status"></div>
+
+
+  <!-- TOAST NOTIFICATION -->
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+  ></div>
+
+
+  <!-- JAVASCRIPT -->
   <script type="module" src="spelling.js"></script>
+
 </body>
 </html>
