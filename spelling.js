@@ -42,18 +42,18 @@ let progress = null;
 let unsubscribeWords = null;
 let toastTimer;
 
-// WPM SESSION
+// Live WPM session stats and Bangla meaning cache
 let sessionStartedAt = null;
 let completedTypedChars = 0;
 let currentAcceptedChars = 0;
-
-// BANGLA MEANING CACHE
 let meaningRequestId = 0;
+
 const meaningCache = new Map();
 
 // SPELLING GUIDE SETUP
 function setupSpellingGuide() {
   const input = $("answer");
+
   if (!input) return;
 
   let wrapper = input.closest(".answer-wrap");
@@ -82,6 +82,7 @@ function setupSpellingGuide() {
 
     guide.append(typed, watermark);
     wrapper.appendChild(guide);
+
   } else {
     if (!$("typed-prefix")) {
       const typed = document.createElement("span");
@@ -221,8 +222,10 @@ async function saveProgress() {
 }
 
 function currentWord() {
-  if (!progress ||
-      progress.position >= progress.cycleIds.length) {
+  if (
+    !progress ||
+    progress.position >= progress.cycleIds.length
+  ) {
     return null;
   }
 
@@ -231,28 +234,25 @@ function currentWord() {
   ) || null;
 }
 
-// BANGLA MEANING
+// BANGLA MEANING - MULTIPLE ONLINE TRANSLATIONS
 async function loadBanglaMeaning(word) {
   const output = $("word-meaning");
-
   if (!output) return;
 
   const key = norm(word);
-
-  if (!key) {
-    output.textContent =
-      "শব্দের বাংলা অর্থ এখানে দেখা যাবে।";
-    return;
-  }
-
   const requestId = ++meaningRequestId;
 
-  if (meaningCache.has(key)) {
-    output.textContent = meaningCache.get(key);
+  if (!key) {
+    output.textContent = "বাংলা অর্থ এখানে দেখা যাবে।";
     return;
   }
 
-  output.textContent = "বাংলা অর্থ খোঁজা হচ্ছে...";
+  if (meaningCache.has(key)) {
+    displayMeanings(output, meaningCache.get(key));
+    return;
+  }
+
+  output.textContent = "একাধিক বাংলা অর্থ খোঁজা হচ্ছে...";
 
   try {
     const url =
@@ -266,20 +266,51 @@ async function loadBanglaMeaning(word) {
 
     const data = await response.json();
 
-    const meaning =
-      data?.responseData?.translatedText?.trim();
+    const translations = [];
 
-    if (!meaning || data?.responseStatus !== 200) {
-      throw new Error("Meaning not found");
+    // Collect multiple translations from online matches
+    if (Array.isArray(data.matches)) {
+      data.matches.forEach(item => {
+        const meaning = item.translation?.trim();
+
+        if (
+          meaning &&
+          meaning.toLowerCase() !== key &&
+          !translations.includes(meaning)
+        ) {
+          translations.push(meaning);
+        }
+      });
     }
 
-    meaningCache.set(key, meaning);
+    // Add the main translation
+    const mainMeaning =
+      data.responseData?.translatedText?.trim();
+
+    if (
+      mainMeaning &&
+      !translations.includes(mainMeaning)
+    ) {
+      translations.unshift(mainMeaning);
+    }
+
+    const finalMeanings = translations
+      .filter(Boolean)
+      .slice(0, 6);
+
+    if (!finalMeanings.length) {
+      throw new Error("No meaning found");
+    }
+
+    meaningCache.set(key, finalMeanings);
 
     if (requestId === meaningRequestId) {
-      output.textContent = meaning;
+      displayMeanings(output, finalMeanings);
     }
 
   } catch (error) {
+    console.error("Meaning error:", error);
+
     if (requestId === meaningRequestId) {
       output.textContent =
         "এই শব্দের বাংলা অর্থ এখন পাওয়া যাচ্ছে না।";
@@ -287,10 +318,23 @@ async function loadBanglaMeaning(word) {
   }
 }
 
+// DISPLAY MULTIPLE MEANINGS
+function displayMeanings(output, meanings) {
+  output.innerHTML = "";
+
+  meanings.forEach((meaning, index) => {
+    const item = document.createElement("span");
+
+    item.className = "meaning-item";
+    item.textContent = `${index + 1}. ${meaning}`;
+
+    output.appendChild(item);
+  });
+}
+
 // WORDS PER MINUTE
 function updateWpm() {
   const output = $("stat-wpm");
-
   if (!output) return;
 
   if (!sessionStartedAt) {
@@ -347,7 +391,7 @@ function render() {
     $("word-chips").appendChild(chip);
   }
 
-  // ADMIN CONTROLS
+  // ADMIN WORD LIST
   if (isAdmin) {
     $("admin-tools").classList.remove("hidden");
     $("admin-word-list").innerHTML = "";
@@ -368,6 +412,7 @@ function render() {
       });
 
       row.append(name, del);
+
       $("admin-word-list").appendChild(row);
     }
 
@@ -376,7 +421,10 @@ function render() {
   }
 
   const done = progress
-    ? Math.min(progress.position, progress.cycleIds.length)
+    ? Math.min(
+        progress.position,
+        progress.cycleIds.length
+      )
     : 0;
 
   $("stat-done").textContent =
@@ -389,7 +437,10 @@ function render() {
     words.length !== 0
   );
 
-  $("practice-content").classList.toggle("hidden", !w);
+  $("practice-content").classList.toggle(
+    "hidden",
+    !w
+  );
 
   $("cycle-complete").classList.toggle(
     "hidden",
@@ -421,10 +472,7 @@ function render() {
 
   currentAcceptedChars = 0;
 
-  // SHOW BANGLA MEANING
   loadBanglaMeaning(w.word);
-
-  // UPDATE WPM
   updateWpm();
 
   $("feedback").className = "feedback";
@@ -436,7 +484,6 @@ function render() {
 // SPELLING INPUT
 function updateSpellingInput() {
   const w = currentWord();
-
   if (!w) return;
 
   const input = $("answer");
@@ -460,7 +507,7 @@ function updateSpellingInput() {
     accepted += attempted[i];
   }
 
-  // REJECT INCORRECT LETTERS
+  // Reject incorrect letters
   if (accepted !== attempted) {
     input.value = accepted;
 
@@ -470,7 +517,7 @@ function updateSpellingInput() {
       "Incorrect letter. Try again.";
   }
 
-  // TYPED LETTERS BECOME BOLD
+  // Typed letters become bold
   $("typed-prefix").textContent = accepted;
 
   currentAcceptedChars = accepted.length;
@@ -481,7 +528,7 @@ function updateSpellingInput() {
 
   updateWpm();
 
-  // REMAINING LETTERS STAY FAINT
+  // Remaining letters stay faint
   $("watermark").textContent =
     expected.slice(accepted.length);
 }
@@ -489,7 +536,6 @@ function updateSpellingInput() {
 // CHECK ANSWER
 async function checkAnswer() {
   const w = currentWord();
-
   if (!w) return;
 
   const typed = cleanWord($("answer").value);
@@ -596,6 +642,7 @@ async function removeWord(w) {
 async function isDictionaryWord(word) {
   const normalized = word.toLocaleLowerCase();
 
+  // Valid words that may be missing from the dictionary API
   const extraValidWords = new Set([
     "greek",
     "bengali",
@@ -719,7 +766,6 @@ $("logout-btn").addEventListener("click", () => {
 // SPELLING EVENTS
 setupSpellingGuide();
 
-// LIVE WPM UPDATE
 setInterval(updateWpm, 1000);
 
 $("answer").addEventListener(
@@ -740,7 +786,6 @@ $("answer").addEventListener("keydown", e => {
 // SKIP
 $("skip-btn").addEventListener("click", () => {
   const w = currentWord();
-
   if (!w) return;
 
   $("feedback").className = "feedback";
@@ -871,7 +916,9 @@ $("add-word-form").addEventListener(
 
     } finally {
       button.disabled = false;
-      button.textContent = "Add to shared library +";
+
+      button.textContent =
+        "Add to shared library +";
     }
   }
 );
@@ -955,7 +1002,6 @@ onAuthStateChanged(auth, async user => {
 
   } catch (err) {
     showError(err);
-
     await signOut(auth);
   }
 });
