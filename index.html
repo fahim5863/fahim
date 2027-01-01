@@ -1,380 +1,679 @@
 
-<!doctype html>
-<html lang="bn">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Fahim — Personal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    :root{
-      --bg1:#0f172a;
-      --bg2:#0b1220;
-      --card:rgba(255,255,255,0.06);
-      --accent:linear-gradient(135deg,#7c3aed,#06b6d4);
-      --text:#e6eef8;
-      --muted:rgba(230,238,248,0.65);
+<title>Fahim Hossain | Personal Website</title>
+
+<style>
+:root {
+    --bg: #070b16;
+    --card: #101827;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --purple: #8b5cf6;
+    --cyan: #06b6d4;
+    --border: rgba(255,255,255,.09);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 5% 10%, rgba(124,58,237,.19), transparent 35%),
+        radial-gradient(ellipse at 95% 75%, rgba(6,182,212,.13), transparent 35%),
+        var(--bg);
+    padding: 65px 20px 35px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: rgba(124,58,237,.08);
+    filter: blur(100px);
+    top: 20%;
+    left: -150px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.page-content {
+    width: 100%;
+    max-width: 1050px;
+    margin: auto;
+}
+
+/* Profile Card */
+
+.profile-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 38px;
+    padding: 40px;
+    border-radius: 26px;
+    border: 1px solid var(--border);
+    background: linear-gradient(
+        135deg,
+        rgba(30,41,59,.85),
+        rgba(15,23,42,.92)
+    );
+    backdrop-filter: blur(18px);
+    box-shadow: 0 25px 70px rgba(0,0,0,.3);
+    overflow: hidden;
+    margin-bottom: 65px;
+}
+
+.profile-card::before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    background: rgba(139,92,246,.12);
+    filter: blur(75px);
+    top: -120px;
+    right: -70px;
+}
+
+.avatar {
+    position: relative;
+    width: 205px;
+    height: 205px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(135deg,#8b5cf6,#06b6d4);
+    box-shadow: 0 0 35px rgba(139,92,246,.25);
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #111827;
+    transition: .5s;
+}
+
+.avatar:hover img {
+    transform: scale(1.04);
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
+
+h1 {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+    margin-bottom: 10px;
+}
+
+.role {
+    display: inline-block;
+    color: #c4b5fd;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: .3px;
+}
+
+.bio {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 25px;
+}
+
+/* Social Buttons */
+
+.social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 15px;
+    border-radius: 11px;
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    background: rgba(255,255,255,.045);
+    border: 1px solid var(--border);
+    transition: .25s;
+}
+
+.social-links a:hover {
+    transform: translateY(-4px);
+    background: linear-gradient(135deg,#7c3aed,#0891b2);
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(124,58,237,.2);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Applications Section */
+
+.apps-section {
+    margin-bottom: 50px;
+}
+
+.section-heading {
+    margin-bottom: 28px;
+}
+
+.section-heading .small-title {
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.section-heading h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+    letter-spacing: -.5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* App Grid */
+
+.apps-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 24px;
+}
+
+.app-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    min-height: 360px;
+    border-radius: 23px;
+    background: linear-gradient(
+        145deg,
+        rgba(25,36,55,.95),
+        rgba(12,20,36,.98)
+    );
+    border: 1px solid var(--border);
+    transition: .35s ease;
+}
+
+.app-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 20px 45px rgba(0,0,0,.3);
+}
+
+.money-card {
+    border-color: rgba(45,212,191,.18);
+}
+
+.money-card:hover {
+    border-color: rgba(45,212,191,.5);
+    box-shadow: 0 20px 45px rgba(6,182,212,.08);
+}
+
+.wordloop-card {
+    border-color: rgba(168,85,247,.2);
+}
+
+.wordloop-card:hover {
+    border-color: rgba(168,85,247,.55);
+    box-shadow: 0 20px 45px rgba(139,92,246,.1);
+}
+
+/* App Glow */
+
+.app-glow {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .2;
+    top: -80px;
+    right: -40px;
+    pointer-events: none;
+}
+
+.money-card .app-glow {
+    background: #06b6d4;
+}
+
+.wordloop-card .app-glow {
+    background: #a855f7;
+}
+
+/* App Icon */
+
+.app-icon {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-size: 30px;
+    margin-bottom: 22px;
+}
+
+.money-card .app-icon {
+    background: rgba(20,184,166,.13);
+    border: 1px solid rgba(45,212,191,.2);
+}
+
+.wordloop-card .app-icon {
+    background: rgba(139,92,246,.15);
+    border: 1px solid rgba(168,85,247,.25);
+}
+
+/* Badges */
+
+.app-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.free-label {
+    color: #5eead4;
+    background: rgba(20,184,166,.1);
+    border: 1px solid rgba(45,212,191,.22);
+}
+
+.paid-label {
+    color: #c4b5fd;
+    background: rgba(139,92,246,.12);
+    border: 1px solid rgba(168,85,247,.25);
+}
+
+.app-title {
+    position: relative;
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 13px;
+    color: #f8fafc;
+}
+
+.app-description {
+    position: relative;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.85;
+    margin-bottom: 20px;
+}
+
+/* Purchase Information */
+
+.purchase-note {
+    position: relative;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(245,158,11,.07);
+    border: 1px solid rgba(245,158,11,.15);
+    color: #fcd34d;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.purchase-note a {
+    color: #fbbf24;
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+/* App Buttons */
+
+.app-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    transition: .25s;
+    margin-top: auto;
+}
+
+.free-button {
+    background: linear-gradient(135deg,#0d9488,#06b6d4);
+    box-shadow: 0 7px 20px rgba(6,182,212,.13);
+}
+
+.paid-button {
+    background: linear-gradient(135deg,#7c3aed,#a855f7);
+    box-shadow: 0 7px 20px rgba(139,92,246,.16);
+}
+
+.app-button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.13);
+    box-shadow: 0 12px 25px rgba(0,0,0,.2);
+}
+
+.app-button span {
+    font-size: 19px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 28px 10px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 2;
+}
+
+footer strong {
+    color: #c4b5fd;
+}
+
+/* Responsive Design */
+
+@media(max-width:760px) {
+
+    body {
+        padding: 30px 14px;
     }
 
-    *{box-sizing:border-box}
-    html,body{min-height:100%}
-
-    body{
-      margin:0;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;
-      background:
-        radial-gradient(1200px 600px at 10% 10%,rgba(124,58,237,0.15),transparent),
-        radial-gradient(900px 400px at 90% 90%,rgba(6,182,212,0.10),transparent),
-        linear-gradient(180deg,var(--bg1),var(--bg2));
-      color:var(--text);
-      -webkit-font-smoothing:antialiased;
-      padding:100px 24px 40px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      min-height:100vh;
+    .profile-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px 20px;
+        gap: 24px;
+        margin-bottom: 48px;
     }
 
-    .top-nav{
-      position:fixed;
-      top:0;
-      left:0;
-      width:100%;
-      height:60px;
-      display:flex;
-      justify-content:flex-end;
-      align-items:center;
-      padding:0 25px;
-      background:rgba(255,255,255,0.03);
-      backdrop-filter:blur(6px);
-      border-bottom:1px solid rgba(255,255,255,0.05);
-      z-index:1000;
+    .avatar {
+        width: 165px;
+        height: 165px;
     }
 
-    .login-btn{
-      padding:10px 18px;
-      border-radius:12px;
-      text-decoration:none;
-      font-weight:600;
-      font-size:14px;
-      border:1px solid rgba(255,255,255,0.10);
-      background:rgba(255,255,255,0.05);
-      color:#e6eef8;
-      transition:0.2s;
+    h1 {
+        font-size: 29px;
     }
 
-    .login-btn:hover{transform:translateY(-2px)}
-
-    /* Main layout */
-    .page-content{
-      width:100%;
-      max-width:920px;
-      display:flex;
-      flex-direction:column;
-      gap:22px;
+    .social-links,
+    .meta {
+        justify-content: center;
     }
 
-    .card{
-      width:100%;
-      background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01));
-      border-radius:18px;
-      padding:28px;
-      display:flex;
-      gap:28px;
-      align-items:center;
-      box-shadow:0 10px 30px rgba(2,6,23,0.6);
-      border:1px solid rgba(255,255,255,0.06);
-      backdrop-filter:blur(6px);
+    .apps-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
     }
 
-    .left{
-      min-width:220px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
+    .app-card {
+        min-height: auto;
+        padding: 26px 22px;
     }
 
-    .avatar{
-      width:200px;
-      height:200px;
-      border-radius:50%;
-      overflow:hidden;
-      display:block;
-      box-shadow:0 12px 30px rgba(12,18,40,0.6);
-      border:6px solid transparent;
-      background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));
-      position:relative;
-      transition:.5s;
-      margin:0;
+    .section-heading h2 {
+        font-size: 26px;
     }
+}
 
-    .avatar img{
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      transition:.8s;
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
     }
-
-    .avatar:hover img{
-      transform:scale(1.05) rotate(-1deg);
-    }
-
-    .info{flex:1;min-width:0}
-
-    h1{margin:0 0 8px;font-size:28px}
-
-    .role{
-      color:var(--muted);
-      margin-bottom:18px;
-    }
-
-    p.bio{
-      color:var(--muted);
-      margin-bottom:20px;
-      line-height:1.6;
-    }
-
-    .actions{
-      display:flex;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-bottom:16px;
-    }
-
-    .btn{
-      display:flex;
-      align-items:center;
-      padding:10px 14px;
-      border-radius:12px;
-      text-decoration:none;
-      font-weight:600;
-      font-size:14px;
-      border:1px solid rgba(255,255,255,0.06);
-      background:rgba(255,255,255,0.02);
-      color:var(--text);
-      transition:.2s;
-    }
-
-    .btn:hover{transform:translateY(-2px)}
-
-    .btn-primary{
-      background:var(--accent);
-      -webkit-background-clip:text;
-      -webkit-text-fill-color:transparent;
-    }
-
-    .btn-outline{color:var(--muted)}
-
-    .meta{
-      display:flex;
-      gap:18px;
-      flex-wrap:wrap;
-      color:var(--muted);
-      font-size:14px;
-    }
-
-    /* Money Manager feature card */
-    .money-card{
-      position:relative;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:22px;
-      padding:26px 30px;
-      border-radius:20px;
-      border:1px solid rgba(45,212,191,0.25);
-      background:
-        radial-gradient(circle at 90% 10%,rgba(6,182,212,0.20),transparent 35%),
-        linear-gradient(120deg,rgba(30,41,59,0.95),rgba(15,23,42,0.98));
-      box-shadow:0 12px 35px rgba(0,0,0,0.25);
-      transition:.25s;
-    }
-
-    .money-card:hover{
-      transform:translateY(-3px);
-      border-color:rgba(45,212,191,0.55);
-      box-shadow:0 16px 40px rgba(6,182,212,0.10);
-    }
-
-    .money-info{
-      flex:1;
-      min-width:0;
-    }
-
-    .app-label{
-      display:inline-block;
-      padding:6px 11px;
-      border-radius:30px;
-      background:rgba(45,212,191,0.12);
-      border:1px solid rgba(45,212,191,0.25);
-      color:#5eead4;
-      font-size:11px;
-      font-weight:800;
-      letter-spacing:1px;
-      margin-bottom:12px;
-    }
-
-    .money-title{
-      font-size:24px;
-      font-weight:800;
-      margin:0 0 9px;
-      color:#fff;
-    }
-
-    .money-description{
-      color:var(--muted);
-      font-size:14px;
-      line-height:1.7;
-      margin:0;
-      max-width:540px;
-    }
-
-    .money-action{
-      flex-shrink:0;
-    }
-
-    .money-button{
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      padding:15px 22px;
-      border-radius:13px;
-      background:linear-gradient(135deg,#0d9488,#06b6d4);
-      color:#fff;
-      text-decoration:none;
-      font-size:15px;
-      font-weight:800;
-      box-shadow:0 7px 20px rgba(6,182,212,0.20);
-      transition:.25s;
-      white-space:nowrap;
-    }
-
-    .money-button:hover{
-      transform:translateY(-3px);
-      box-shadow:0 10px 25px rgba(6,182,212,0.35);
-    }
-
-    .money-icon{
-      width:58px;
-      height:58px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border-radius:17px;
-      background:rgba(45,212,191,0.12);
-      border:1px solid rgba(45,212,191,0.22);
-      font-size:29px;
-      margin-bottom:15px;
-    }
-
-    @media(max-width:720px){
-      body{padding:85px 15px 30px}
-
-      .card{
-        flex-direction:column;
-        text-align:center;
-        padding:24px 18px;
-      }
-
-      .avatar{width:150px;height:150px}
-
-      .actions,.meta{justify-content:center}
-
-      .money-card{
-        flex-direction:column;
-        text-align:center;
-        padding:25px 18px;
-      }
-
-      .money-icon{margin:0 auto 15px}
-
-      .money-title{font-size:22px}
-
-      .money-button{
-        width:100%;
-        min-width:220px;
-      }
-
-      .money-action{width:100%}
-    }
-  </style>
+}
+</style>
 </head>
 
 <body>
 
-  <div class="top-nav">
-    <a href="admin login.html" class="login-btn">Login</a>
-  </div>
+<div class="page-content">
 
-  <div class="page-content">
+    <!-- Profile Section -->
 
-    <!-- Profile Card -->
-    <main class="card">
+    <main class="profile-card">
 
-      <div class="left">
         <figure class="avatar">
-          <img src="Picsart_24-09-22_19-23-03-374_Original.jpeg"
-               alt="Fahim Hossain" />
+            <img
+                src="Picsart_24-09-22_19-23-03-374_Original.jpeg"
+                alt="Fahim Hossain">
         </figure>
-      </div>
 
-      <section class="info">
-        <h1>Fahim Hossain</h1>
+        <section class="info">
 
-        <div class="role">
-          Student · Computer Programmer · IT Learner
-        </div>
+            <h1>Fahim Hossain</h1>
 
-        <p class="bio">
-          Assalamu alaikum — I am Fahim Hossain, this is my personal website,
-          here you will see some of my important information And if you feel
-          like logging in, you can find out more information after logging in.
-        </p>
+            <div class="role">
+                Student · Computer Programmer · IT Learner
+            </div>
 
-        <div class="actions">
-          <a class="btn btn-primary" href="mailto:mdfahim25863@gmail.com">✉ Email</a>
-          <a class="btn btn-outline" href="https://www.tiktok.com/@fahimhossan1.0">TikTok</a>
-          <a class="btn btn-outline" href="https://www.facebook.com/fahim5863">🔗 Facebook</a>
-        </div>
+            <p class="bio">
+                Assalamu Alaikum! I am Fahim Hossain.
+                Welcome to my personal website. Here you can
+                explore my projects, applications and some
+                important information about me.
+            </p>
 
-        <div class="meta">
-          <div>🏠 Dhaka</div>
-          <div>📚 college / University</div>
-          <div>💬 Bangla / English / Hindi</div>
-        </div>
-      </section>
+            <div class="social-links">
+
+                <a href="mailto:mdfahim25863@gmail.com">
+                    ✉ Email
+                </a>
+
+                <a href="https://www.tiktok.com/@fahimhossan1.0"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    TikTok ↗
+                </a>
+
+                <a href="https://www.facebook.com/fahim5863"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Facebook ↗
+                </a>
+
+                <a href="https://www.instagram.com/fahim.41/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Instagram ↗
+                </a>
+
+            </div>
+
+            <div class="meta">
+                <div>📍 Dhaka, Bangladesh</div>
+                <div>📚 Education & Technology</div>
+                <div>💬 Bangla / English / Hindi</div>
+            </div>
+
+        </section>
 
     </main>
 
-    <!-- Money Manager App Card -->
-    <section class="money-card">
 
-      <div class="money-info">
+    <!-- My Applications -->
 
-        <div class="money-icon">💰</div>
+    <section class="apps-section">
 
-        <span class="app-label">OUR OWN WEB APP</span>
+        <div class="section-heading">
 
-        <h2 class="money-title">Fahim Money Manager</h2>
+            <div class="small-title">
+                MY PROJECTS
+            </div>
 
-        <p class="money-description">
-          Manage your income, expenses and monthly budget in one place.
-          Track your money easily with our personal money management app.
-        </p>
+            <h2>My Applications</h2>
 
-      </div>
+            <p>
+                Explore my web applications, built to make
+                everyday tasks easier and smarter.
+            </p>
 
-      <div class="money-action">
-        <a class="money-button" href="money.html">
-          Explore App <span>→</span>
-        </a>
-      </div>
+        </div>
+
+
+        <div class="apps-grid">
+
+            <!-- Money Manager: Free -->
+
+            <article class="app-card money-card">
+
+                <div class="app-glow"></div>
+
+                <div class="app-icon">
+                    💰
+                </div>
+
+                <span class="app-label free-label">
+                    ● FREE APPLICATION
+                </span>
+
+                <h3 class="app-title">
+                    Fahim Money Manager
+                </h3>
+
+                <p class="app-description">
+                    Manage your income, expenses and monthly
+                    budget in one place. Track your money easily
+                    with this personal money management app.
+                    Stay organized and take control of your finances.
+                </p>
+
+                <a
+                    class="app-button free-button"
+                    href="money.html">
+
+                    Explore App <span>→</span>
+
+                </a>
+
+            </article>
+
+
+            <!-- WordLoop: Paid -->
+
+            <article class="app-card wordloop-card">
+
+                <div class="app-glow"></div>
+
+                <div class="app-icon">
+                    📚
+                </div>
+
+                <span class="app-label paid-label">
+                    ✦ PREMIUM · PAID APP
+                </span>
+
+                <h3 class="app-title">
+                    WordLoop Spelling
+                </h3>
+
+                <p class="app-description">
+                    Improve your English spelling skills with
+                    interactive word practice. Learn, practise
+                    and master your vocabulary with WordLoop.
+                    A smarter way to build your spelling skills.
+                </p>
+
+                <div class="purchase-note">
+                    🔒 <strong>Premium Access Required</strong><br>
+                    This is a paid application. If you want to
+                    purchase or get access, please
+                    <a href="mailto:mdfahim25863@gmail.com?subject=WordLoop%20Purchase%20Inquiry">
+                        contact me
+                    </a>
+                    directly.
+                </div>
+
+                <a
+                    class="app-button paid-button"
+                    href="https://fahim5863.github.io/fahim/spelling.html"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    Explore App <span>→</span>
+
+                </a>
+
+            </article>
+
+        </div>
 
     </section>
 
-  </div>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            © 2027 <strong>Fahim Hossain</strong>.
+            All Rights Reserved.
+        </p>
+
+        <p>
+            Designed & Developed by Fahim Hossain
+        </p>
+
+    </footer>
+
+</div>
 
 </body>
 </html>
