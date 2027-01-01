@@ -4,3 +4,11 @@
 @media(max-width:800px){.auth-layout{grid-template-columns:1fr;gap:25px;padding:45px 0}.intro h1{font-size:52px}.auth-panel{justify-self:stretch;max-width:none}.main-grid{grid-template-columns:1fr}.welcome-line{padding-top:35px}.practice-panel{min-height:390px}}@media(max-width:520px){.shell{width:min(100% - 24px,1120px)}.topbar{height:70px}.user-area{gap:7px;font-size:10px}.user-area .btn{padding:9px}.intro h1{font-size:45px}.feature-row{gap:10px;font-size:10px}.panel{padding:20px;border-radius:16px}.auth-panel{padding:25px}.welcome-line h1{font-size:29px}.library-count{padding-left:15px}.library-count strong{font-size:27px}.library-count span{font-size:8px}.stats-grid{gap:7px}.stat-card{padding:13px 10px}.stat-card span{font-size:7px;letter-spacing:.7px}.stat-card strong{font-size:21px}.practice-actions{flex-wrap:wrap}.practice-actions .btn{flex:1}.progress-meta{font-size:8px}}
 
 @media(max-width:520px){.answer-wrap input{height:74px;font-size:22px;padding:0 18px}.word-guide{left:19px;font-size:22px}}
+
+/* New learning features: Bangla meaning and live typing speed */
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.meaning-card{margin-top:15px;padding:15px 18px;border:1px solid #2b3a55;border-radius:12px;background:linear-gradient(135deg,#111d31,#0c1526);min-height:76px}
+.meaning-label{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#a99fff;margin-bottom:8px}
+.meaning-card p{margin:0;color:#f1f5ff;font-size:17px;line-height:1.65;font-weight:600}
+@media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.meaning-card{padding:13px 14px}.meaning-card p{font-size:15px}}
