@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
 import {
@@ -41,10 +42,18 @@ let progress = null;
 let unsubscribeWords = null;
 let toastTimer;
 
+// WPM SESSION
+let sessionStartedAt = null;
+let completedTypedChars = 0;
+let currentAcceptedChars = 0;
+
+// BANGLA MEANING CACHE
+let meaningRequestId = 0;
+const meaningCache = new Map();
+
 // SPELLING GUIDE SETUP
 function setupSpellingGuide() {
   const input = $("answer");
-
   if (!input) return;
 
   let wrapper = input.closest(".answer-wrap");
@@ -222,6 +231,88 @@ function currentWord() {
   ) || null;
 }
 
+// BANGLA MEANING
+async function loadBanglaMeaning(word) {
+  const output = $("word-meaning");
+
+  if (!output) return;
+
+  const key = norm(word);
+
+  if (!key) {
+    output.textContent =
+      "শব্দের বাংলা অর্থ এখানে দেখা যাবে।";
+    return;
+  }
+
+  const requestId = ++meaningRequestId;
+
+  if (meaningCache.has(key)) {
+    output.textContent = meaningCache.get(key);
+    return;
+  }
+
+  output.textContent = "বাংলা অর্থ খোঁজা হচ্ছে...";
+
+  try {
+    const url =
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(key)}&langpair=en%7Cbn`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Translation service unavailable");
+    }
+
+    const data = await response.json();
+
+    const meaning =
+      data?.responseData?.translatedText?.trim();
+
+    if (!meaning || data?.responseStatus !== 200) {
+      throw new Error("Meaning not found");
+    }
+
+    meaningCache.set(key, meaning);
+
+    if (requestId === meaningRequestId) {
+      output.textContent = meaning;
+    }
+
+  } catch (error) {
+    if (requestId === meaningRequestId) {
+      output.textContent =
+        "এই শব্দের বাংলা অর্থ এখন পাওয়া যাচ্ছে না।";
+    }
+  }
+}
+
+// WORDS PER MINUTE
+function updateWpm() {
+  const output = $("stat-wpm");
+
+  if (!output) return;
+
+  if (!sessionStartedAt) {
+    output.textContent = "0";
+    return;
+  }
+
+  const elapsedMinutes = Math.max(
+    (Date.now() - sessionStartedAt) / 60000,
+    1 / 60
+  );
+
+  const typedChars =
+    completedTypedChars + currentAcceptedChars;
+
+  const wpm = Math.round(
+    (typedChars / 5) / elapsedMinutes
+  );
+
+  output.textContent = String(wpm);
+}
+
 // RESET SPELLING DISPLAY
 function resetSpellingDisplay(word) {
   $("answer").value = "";
@@ -235,6 +326,7 @@ function render() {
 
   $("word-count").textContent = words.length;
   $("stat-total").textContent = words.length;
+
   $("library-total").textContent =
     `${words.length} words`;
 
@@ -248,11 +340,14 @@ function render() {
 
   for (const w of words) {
     const chip = document.createElement("span");
+
     chip.className = "word-chip";
     chip.textContent = w.word;
+
     $("word-chips").appendChild(chip);
   }
 
+  // ADMIN CONTROLS
   if (isAdmin) {
     $("admin-tools").classList.remove("hidden");
     $("admin-word-list").innerHTML = "";
@@ -275,6 +370,7 @@ function render() {
       row.append(name, del);
       $("admin-word-list").appendChild(row);
     }
+
   } else {
     $("admin-tools").classList.add("hidden");
   }
@@ -323,15 +419,24 @@ function render() {
 
   resetSpellingDisplay(w.word);
 
+  currentAcceptedChars = 0;
+
+  // SHOW BANGLA MEANING
+  loadBanglaMeaning(w.word);
+
+  // UPDATE WPM
+  updateWpm();
+
   $("feedback").className = "feedback";
+
   $("feedback").textContent =
     "Take your time. Accuracy comes first.";
-
 }
 
 // SPELLING INPUT
 function updateSpellingInput() {
   const w = currentWord();
+
   if (!w) return;
 
   const input = $("answer");
@@ -355,19 +460,28 @@ function updateSpellingInput() {
     accepted += attempted[i];
   }
 
-  // Reject incorrect letters
+  // REJECT INCORRECT LETTERS
   if (accepted !== attempted) {
     input.value = accepted;
 
     $("feedback").className = "feedback error";
+
     $("feedback").textContent =
       "Incorrect letter. Try again.";
   }
 
-  // Typed letters become bold
+  // TYPED LETTERS BECOME BOLD
   $("typed-prefix").textContent = accepted;
 
-  // Remaining letters stay faint
+  currentAcceptedChars = accepted.length;
+
+  if (accepted.length > 0 && !sessionStartedAt) {
+    sessionStartedAt = Date.now();
+  }
+
+  updateWpm();
+
+  // REMAINING LETTERS STAY FAINT
   $("watermark").textContent =
     expected.slice(accepted.length);
 }
@@ -375,23 +489,37 @@ function updateSpellingInput() {
 // CHECK ANSWER
 async function checkAnswer() {
   const w = currentWord();
+
   if (!w) return;
 
   const typed = cleanWord($("answer").value);
 
   if (!typed) {
     $("feedback").className = "feedback error";
+
     $("feedback").textContent =
       "Type the spelling first.";
+
     return;
   }
 
   if (norm(typed) !== norm(w.word)) {
     $("feedback").className = "feedback error";
+
     $("feedback").textContent =
       "Incorrect spelling. Try again.";
+
     return;
   }
+
+  if (!sessionStartedAt) {
+    sessionStartedAt = Date.now();
+  }
+
+  completedTypedChars += typed.length;
+  currentAcceptedChars = 0;
+
+  updateWpm();
 
   progress.correctInWord++;
 
@@ -400,6 +528,7 @@ async function checkAnswer() {
     progress.correctInWord = 0;
 
     $("feedback").className = "feedback success";
+
     $("feedback").textContent =
       "Correct! Moving to the next word.";
 
@@ -424,6 +553,10 @@ async function checkAnswer() {
 
     resetSpellingDisplay(w.word);
 
+    currentAcceptedChars = 0;
+
+    updateWpm();
+
     $("answer").focus();
   }
 }
@@ -436,6 +569,7 @@ async function advanceIfDone() {
   }
 
   await saveProgress();
+
   render();
 }
 
@@ -450,18 +584,18 @@ async function removeWord(w) {
 
   try {
     await deleteDoc(doc(db, "words", w.id));
+
     toast("Word removed.");
+
   } catch (err) {
     showError(err);
   }
 }
 
-
 // DICTIONARY VALIDATION
 async function isDictionaryWord(word) {
   const normalized = word.toLocaleLowerCase();
 
-  // Valid words that may be missing from the dictionary API
   const extraValidWords = new Set([
     "greek",
     "bengali",
@@ -512,7 +646,6 @@ async function isDictionaryWord(word) {
   }
 }
 
-
 // LOGIN FORM
 $("login-form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -547,7 +680,6 @@ $("login-form").addEventListener("submit", async e => {
   }
 });
 
-
 // FORGOT PASSWORD
 $("forgot-btn").addEventListener("click", async () => {
   const email = $("email").value.trim();
@@ -555,6 +687,7 @@ $("forgot-btn").addEventListener("click", async () => {
   if (!email) {
     $("login-error").textContent =
       "Please enter your email address first.";
+
     return;
   }
 
@@ -586,6 +719,9 @@ $("logout-btn").addEventListener("click", () => {
 // SPELLING EVENTS
 setupSpellingGuide();
 
+// LIVE WPM UPDATE
+setInterval(updateWpm, 1000);
+
 $("answer").addEventListener(
   "input",
   updateSpellingInput
@@ -604,13 +740,19 @@ $("answer").addEventListener("keydown", e => {
 // SKIP
 $("skip-btn").addEventListener("click", () => {
   const w = currentWord();
+
   if (!w) return;
 
   $("feedback").className = "feedback";
+
   $("feedback").textContent =
     "This word stays in your cycle.";
 
   resetSpellingDisplay(w.word);
+
+  currentAcceptedChars = 0;
+
+  updateWpm();
 
   $("answer").focus();
 });
@@ -623,6 +765,7 @@ $("repeat-select").addEventListener(
     progress.correctInWord = 0;
 
     await saveProgress();
+
     render();
 
     toast("Practice setting saved.");
@@ -635,6 +778,7 @@ $("restart-btn").addEventListener("click", async () => {
   progress.correctInWord = 0;
 
   await saveProgress();
+
   render();
 });
 
@@ -659,8 +803,10 @@ $("add-word-form").addEventListener(
 
     if (!/^[a-zA-Z]+(?:['-][a-zA-Z]+)*$/.test(word)) {
       feedback.className = "feedback small error";
+
       feedback.textContent =
         "Enter one valid English word.";
+
       return;
     }
 
@@ -675,13 +821,16 @@ $("add-word-form").addEventListener(
 
       if (!valid) {
         feedback.className = "feedback small error";
+
         feedback.textContent =
           "Invalid word or incorrect spelling.";
+
         return;
       }
 
       await runTransaction(db, async transaction => {
         const wordRef = doc(db, "words", id);
+
         const existing = await transaction.get(wordRef);
 
         if (existing.exists()) {
@@ -697,6 +846,7 @@ $("add-word-form").addEventListener(
       });
 
       feedback.className = "feedback small success";
+
       feedback.textContent =
         "Word successfully added to shared library.";
 
@@ -709,9 +859,11 @@ $("add-word-form").addEventListener(
       if (err.message === "DUPLICATE_WORD") {
         feedback.textContent =
           "Duplicate word! This word already exists.";
+
       } else if (err instanceof TypeError) {
         feedback.textContent =
           "Dictionary connection failed. Check your internet.";
+
       } else {
         feedback.textContent =
           `${err.code || "Error"}: ${err.message}`;
@@ -803,6 +955,7 @@ onAuthStateChanged(auth, async user => {
 
   } catch (err) {
     showError(err);
+
     await signOut(auth);
   }
 });
